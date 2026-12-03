@@ -10,6 +10,7 @@ Versión preparada para publicar en el servidor: los datos delicados
 import os
 from pathlib import Path
 
+import django
 import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -62,7 +63,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.LoginRequeridoMiddleware",
-    "core.middleware.LoginRequeridoMiddleware",
 ]
 
 ROOT_URLCONF = "sistema.urls"
@@ -95,6 +95,16 @@ DATABASES = {
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
     )
 }
+
+# SQLite: permite leer mientras otro proceso escribe (modo WAL) y espera hasta
+# 30 segundos si la base está ocupada, en lugar de dar error 500.
+# Solo se aplica a SQLite y a Django 5.1 o más.
+if DATABASES["default"]["ENGINE"].endswith("sqlite3") and django.VERSION >= (5, 1):
+    DATABASES["default"].setdefault("OPTIONS", {}).update({
+        "timeout": 30,
+        "transaction_mode": "IMMEDIATE",
+        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+    })
 
 
 # Password validation
@@ -154,4 +164,4 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "login"
-SESSION_COOKIE_AGE = 60 * 60 * 5   # la sesión dura 12 horas
+SESSION_COOKIE_AGE = 60 * 60 * 5   # la sesión dura 5 horas
