@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h2>Importar teléfonos de las escuelas</h2>
+<p>Subí un archivo Excel (.xlsx) o CSV con dos columnas: <strong>CUE</strong> y <strong>teléfono</strong>.
+Si el CUE aparece más de una vez, se guardan todos sus teléfonos. Volver a subir el archivo corrige los datos.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="file" name="archivo" accept=".xlsx,.csv" required>
+  <button type="submit">Importar</button>
+</form>
+{% if resultado %}
+  {% if resultado.error %}
+    <p style="color:#c62828"><strong>{{ resultado.error }}</strong></p>
+  {% else %}
+    <h3>Resultado</h3>
+    <ul>
+      <li>Filas leídas: {{ resultado.filas }} (sin CUE o sin teléfono: {{ resultado.invalidas }})</li>
+      <li>CUE distintos en el archivo: {{ resultado.cues }}</li>
+      <li><strong>Escuelas actualizadas: {{ resultado.actualizadas }}</strong></li>
+      <li>CUE que no están en el sistema: {{ resultado.sin_escuela }}</li>
+    </ul>
+    {% if resultado.ejemplos %}
+      <p>Algunos CUE sin escuela: {{ resultado.ejemplos|join:", " }}</p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

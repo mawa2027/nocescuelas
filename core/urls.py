@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import telefonos
 from django.contrib.auth import views as auth_views
 urlpatterns = [
     path("", views.lista_escuelas, name="inicio"),
@@ -17,6 +18,7 @@ urlpatterns = [
     path("tickets/", views.lista_tickets, name="lista_tickets"),
     path("dashboard/", views.dashboard_noc, name="dashboard_noc"),
     path("inestables/", views.escuelas_inestables, name="inestables"),
+    path("telefonos/importar/", telefonos.importar_telefonos, name="importar_telefonos"),
     path("caidas/", views.caidas_meraki, name="caidas_meraki"),
     path("login/", auth_views.LoginView.as_view(
         template_name="core/login.html", redirect_authenticated_user=True), name="login"),

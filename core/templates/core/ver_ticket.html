@@ -58,6 +58,7 @@
       <tr><td>Predio</td><td>{% if incidencia.escuela.predio_final %}{{ incidencia.escuela.predio_final }}{% elif incidencia.escuela.predio %}{{ incidencia.escuela.predio }}{% else %}No informado{% endif %}</td></tr>
       <tr><td>Contacto</td><td>{{ incidencia.contacto|default:"—" }}</td></tr>
       <tr><td>Teléfono</td><td>{{ incidencia.telefono|default:"—" }}</td></tr>
+      <tr><td>Teléfono de la escuela</td><td>{{ incidencia.escuela.telefono|default:"—" }}</td></tr>
     </table>
   </div>
 

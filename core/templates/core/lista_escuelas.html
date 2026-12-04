@@ -612,6 +612,7 @@
                             <th>ESTADO</th>
                             <th>ENLACE</th>
                             <th>SIN CONTACTO</th>
+                            <th>TELÉFONO</th>
                             <th>ACCIONES</th>
                         </tr>
                     </thead>
@@ -648,6 +649,7 @@
                             </td>
                             <td>{{ e.tipo }}</td>
                             <td>{{ e.sin_contacto|default:"-" }}</td>
+                            <td>{{ e.telefono|default:"-" }}</td>
                             <td>
                                 <div class="d-flex gap-2">
                                     <a href="{% url 'detalle_escuela' e.id %}" class="action-ver">

@@ -1,7 +1,6 @@
 import os
 import requests
 from django.core.management.base import BaseCommand
-from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -38,24 +37,11 @@ class Command(BaseCommand):
         base = ("https://api.meraki.com/api/v1/organizations/"
                 + os.environ["MERAKI_ORG_ID"].strip())
 
-        # 1) Consultas a Meraki: no tocan la base de datos
         redes = {n["id"]: norm(n["name"]) for n in get_all(base, "networks", H)}
         por_red = {}
         for d in get_all(base, "devices/statuses", H):
             por_red.setdefault(d["networkId"], []).append(d)
 
-        # 2) Guardado: todo junto y rápido, para dejar la base ocupada lo mínimo
-        with transaction.atomic():
-            conteo, redes_sin_escuela, sin_red = self.guardar(
-                opts["baseline"], redes, por_red)
-
-        self.stdout.write(f"Estados: {conteo}")
-        self.stdout.write(f"Redes de Meraki sin escuela en el sistema: "
-                          f"{len(redes_sin_escuela)} (ej.: {redes_sin_escuela[:5]})")
-        self.stdout.write(f"Predios del sistema sin red/MX en Meraki: "
-                          f"{len(sin_red)} (ej.: {sin_red[:5]})")
-
-    def guardar(self, baseline, redes, por_red):
         por_predio = {}
         for e in Escuela.objects.all():
             for campo in (e.predio, e.predio_final, e.unificar):
@@ -96,7 +82,7 @@ class Command(BaseCommand):
                     existentes[esc.id] = est
 
                 if st_mx == "offline":
-                    fallos = (FALLOS_PARA_CAIDA if baseline
+                    fallos = (FALLOS_PARA_CAIDA if opts["baseline"]
                               else est.fallos_consecutivos + 1)
                     nuevo = "caida" if fallos >= FALLOS_PARA_CAIDA else est.estado
                 else:
@@ -109,13 +95,13 @@ class Command(BaseCommand):
                         nuevo = "online"
 
                 if nuevo != est.estado:
-                    if not baseline:
+                    if not opts["baseline"]:
                         EventoConectividad.objects.create(
                             escuela=esc, estado_anterior=est.estado, estado_nuevo=nuevo)
                     est.estado = nuevo
                     est.desde = ultimo if (nuevo == "caida" and ultimo) else ahora
 
-                if (CREAR_TICKETS and not baseline and nuevo == "caida"
+                if (CREAR_TICKETS and not opts["baseline"] and nuevo == "caida"
                         and fallos >= 2
                         and not esc.incidencias.filter(estado__in=ABIERTAS).exists()):
                     Incidencia.objects.create(
@@ -136,4 +122,8 @@ class Command(BaseCommand):
                 conteo[est.estado] = conteo.get(est.estado, 0) + 1
 
         sin_red = [k for k in por_predio if k not in predios_vistos]
-        return conteo, redes_sin_escuela, sin_red
+        self.stdout.write(f"Estados: {conteo}")
+        self.stdout.write(f"Redes de Meraki sin escuela en el sistema: "
+                          f"{len(redes_sin_escuela)} (ej.: {redes_sin_escuela[:5]})")
+        self.stdout.write(f"Predios del sistema sin red/MX en Meraki: "
+                          f"{len(sin_red)} (ej.: {sin_red[:5]})")

@@ -24,6 +24,7 @@ class Escuela(models.Model):
     lat = models.FloatField(null=True, blank=True)
     lon = models.FloatField(null=True, blank=True)
     internet = models.CharField(max_length=100, blank=True)
+    telefono = models.CharField(max_length=200, blank=True)
 
     estado = models.CharField(
         max_length=10,
